@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>India Income Tax & In-Hand Salary Calculator</title>
   <style>
+    input::placeholder {
+      color: #94a3b8;      /* Soft slate-gray watermark color */
+      font-style: italic;  /* Optional: makes it look like a sample hint */
+      opacity: 1;
+    }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #f4f6f9;
@@ -131,19 +136,19 @@
       <div class="grid">
         <div>
           <label>Annual CTC (₹)</label>
-          <input type="number" id="ctc" value="1550000" />
+          <input type="number" id="ctc" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Annual Basic Salary (₹)</label>
-          <input type="number" id="baseSalary" value="775008" />
+          <input type="number" id="baseSalary" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Employer PF (₹)</label>
-          <input type="number" id="employerPf" value="36000" />
+          <input type="number" id="employerPf" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Gratuity (₹)</label>
-          <input type="number" id="gratuity" value="37272" />
+          <input type="number" id="gratuity" placeholder="Ex: XXXXXX"" />
         </div>
       </div>
     </div>
@@ -154,32 +159,33 @@
         <div>
           <label>City</label>
           <select id="city">
-            <option value="Hyderabad" selected>Hyderabad (Metro 50%)</option>
-            <option value="Bengaluru">Bengaluru (Metro 50%)</option>
-            <option value="Mumbai">Mumbai (Metro 50%)</option>
-            <option value="Delhi">Delhi (Metro 50%)</option>
-            <option value="Chennai">Chennai (Metro 50%)</option>
-            <option value="Kolkata">Kolkata (Metro 50%)</option>
-            <option value="Pune">Pune (Metro 50%)</option>
-            <option value="Ahmedabad">Ahmedabad (Metro 50%)</option>
+            <option value="" selected disabled>Select Your City</option>
+            <option value="Hyderabad">Hyderabad (Metro City 50%)</option>
+            <option value="Bengaluru">Bengaluru (Metro City 50%)</option>
+            <option value="Mumbai">Mumbai (Metro City 50%)</option>
+            <option value="Delhi">Delhi (Metro City 50%)</option>
+            <option value="Chennai">Chennai (Metro City 50%)</option>
+            <option value="Kolkata">Kolkata (Metro City 50%)</option>
+            <option value="Pune">Pune (Metro City 50%)</option>
+            <option value="Ahmedabad">Ahmedabad (Metro City 50%)</option>
             <option value="Other">Non-Metro City (40%)</option>
           </select>
         </div>
         <div>
           <label>HRA Received (₹)</label>
-          <input type="number" id="hraReceived" value="387504" />
+          <input type="number" id="hraReceived" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Actual House Rent Paid (₹)</label>
-          <input type="number" id="houseRent" value="192000" />
+          <input type="number" id="houseRent" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Employee PF (₹)</label>
-          <input type="number" id="employeePf" value="36000" />
+          <input type="number" id="employeePf" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Professional Tax (₹)</label>
-          <input type="number" id="profTax" value="2400" />
+          <input type="number" id="profTax" placeholder="Ex: XXXXXX" />
         </div>
       </div>
     </div>
@@ -189,47 +195,47 @@
       <div class="grid">
         <div>
           <label>LIC Premium (₹)</label>
-          <input type="number" id="lic" value="36543" />
+          <input type="number" id="lic" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Children Tuition Fees (₹)</label>
-          <input type="number" id="tuition" value="15600" />
+          <input type="number" id="tuition" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Home Loan Principal (₹)</label>
-          <input type="number" id="homeLoan" value="0" />
+          <input type="number" id="homeLoan" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Personal NPS - 80CCD(1B) (₹)</label>
-          <input type="number" id="personalNps" value="0" />
+          <input type="number" id="personalNps" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Corporate NPS - 80CCD(2) (₹)</label>
-          <input type="number" id="corporateNps" value="0" />
+          <input type="number" id="corporateNps" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Personal Mediclaim - 80D (₹)</label>
-          <input type="number" id="personalMed" value="10941" />
+          <input type="number" id="personalMed" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Parents Mediclaim - 80D (₹)</label>
-          <input type="number" id="parentsMed" value="18444" />
+          <input type="number" id="parentsMed" placeholder="Ex: XXXXXX" />
         </div>
         <div>
           <label>Your Age</label>
-          <input type="number" id="empAge" value="30" />
+          <input type="number" id="empAge" placeholder="Ex: XXX" />
         </div>
         <div>
           <label>Spouse Age</label>
-          <input type="number" id="spouseAge" value="28" />
+          <input type="number" id="spouseAge" placeholder="Ex: XXX" />
         </div>
         <div>
           <label>Father's Age</label>
-          <input type="number" id="fatherAge" value="58" />
+          <input type="number" id="fatherAge" placeholder="Ex: XXX" />
         </div>
         <div>
           <label>Mother's Age</label>
-          <input type="number" id="motherAge" value="54" />
+          <input type="number" id="motherAge" placeholder="Ex: XXX" />
         </div>
       </div>
     </div>
