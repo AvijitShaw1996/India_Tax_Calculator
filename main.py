@@ -1,8 +1,10 @@
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse 
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from ITR_Calculator import calculate_salary
+
 
 # 1. Initialize the FastAPI application
 app = FastAPI(
@@ -10,6 +12,8 @@ app = FastAPI(
     description="Calculates Old and New Regime income tax and monthly net in-hand salary.",
     version="1.0.0",
 )
+
+app.mount("/static", StaticFiles(directory="static", check_dir=False), name="static")
 
 # 2. Enable CORS so your frontend developer's webpage can connect to this backend
 app.add_middleware(

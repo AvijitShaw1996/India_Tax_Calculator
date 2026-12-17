@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>India Income Tax & In-Hand Salary Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     input::placeholder {
-      color: #94a3b8;      /* Soft slate-gray watermark color */
-      font-style: italic;  /* Optional: makes it look like a sample hint */
+      color: #94a3b8;
+      font-style: italic;
       opacity: 1;
     }
     body {
@@ -18,32 +19,60 @@
       padding: 24px;
     }
     .container {
-      max-width: 960px;
+      max-width: 1000px;
       margin: 0 auto;
     }
+    .header-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .header-bar img.logo {
+      height: 48px;
+      width: auto;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .hero-banner {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
     h1 {
-      margin-bottom: 4px;
-      font-size: 1.6rem;
+      margin: 0 0 2px 0;
+      font-size: 1.55rem;
     }
     .subtitle {
       color: #64748b;
-      margin-bottom: 20px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
     .card {
       background: #ffffff;
       border-radius: 10px;
       padding: 20px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       margin-bottom: 20px;
     }
     h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-size: 1.05rem;
       margin-top: 0;
       margin-bottom: 14px;
       color: #0f172a;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 8px;
+    }
+    .section-icon {
+      width: 20px;
+      height: 20px;
+      color: #2563eb;
+      flex-shrink: 0;
     }
     .grid {
       display: grid;
@@ -65,19 +94,35 @@
       border-radius: 6px;
       font-size: 0.95rem;
     }
-    button {
+    .btn-primary {
       background: #2563eb;
       color: #fff;
       border: none;
-      padding: 12px 24px;
+      padding: 13px 24px;
       font-size: 1rem;
       font-weight: 600;
       border-radius: 8px;
       cursor: pointer;
       width: 100%;
     }
-    button:hover {
+    .btn-primary:hover {
       background: #1d4ed8;
+    }
+    .btn-print {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-print:hover {
+      background: #334155;
     }
     .banner {
       background: #ecfdf5;
@@ -86,8 +131,12 @@
       padding: 14px 18px;
       border-radius: 8px;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-top: 20px;
       display: none;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
     .error {
       background: #fef2f2;
@@ -99,9 +148,14 @@
       display: none;
     }
     .results-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 20px;
+      margin-top: 20px;
+    }
+    .chart-box {
+      max-width: 240px;
+      margin: 0 auto 16px auto;
     }
     table {
       width: 100%;
@@ -122,143 +176,240 @@
       font-size: 1rem;
       border-top: 2px solid #cbd5e1;
     }
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Income Tax & Net In-Hand Salary Calculator</h1>
-    <div class="subtitle">Connected to your Python FastAPI backend (<code>http://127.0.0</code>)</div>
-
-    <div id="errorBox" class="error"></div>
-
-    <div class="card">
-      <h2>1. CTC & Salary Structure (Annual ₹)</h2>
-      <div class="grid">
-        <div>
-          <label>Annual CTC (₹)</label>
-          <input type="number" id="ctc" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Annual Basic Salary (₹)</label>
-          <input type="number" id="baseSalary" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Employer PF (₹)</label>
-          <input type="number" id="employerPf" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Gratuity (₹)</label>
-          <input type="number" id="gratuity" placeholder="Ex: XXXXXX"" />
-        </div>
+    <!-- Logo & Title Header -->
+    <div class="header-bar">
+      <img src="/static/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>Income Tax & Net In-Hand Salary Calculator</h1>
+        <div class="subtitle">FY 2026–27 (TY 2026–27) • Old vs. New Regime Comparison</div>
       </div>
     </div>
 
-    <div class="card">
-      <h2>2. Payroll & HRA Details (Annual ₹)</h2>
-      <div class="grid">
-        <div>
-          <label>City</label>
-          <select id="city">
-            <option value="" selected disabled>Select Your City</option>
-            <option value="Hyderabad">Hyderabad (Metro City 50%)</option>
-            <option value="Bengaluru">Bengaluru (Metro City 50%)</option>
-            <option value="Mumbai">Mumbai (Metro City 50%)</option>
-            <option value="Delhi">Delhi (Metro City 50%)</option>
-            <option value="Chennai">Chennai (Metro City 50%)</option>
-            <option value="Kolkata">Kolkata (Metro City 50%)</option>
-            <option value="Pune">Pune (Metro City 50%)</option>
-            <option value="Ahmedabad">Ahmedabad (Metro City 50%)</option>
-            <option value="Other">Non-Metro City (40%)</option>
-          </select>
-        </div>
-        <div>
-          <label>HRA Received (₹)</label>
-          <input type="number" id="hraReceived" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Actual House Rent Paid (₹)</label>
-          <input type="number" id="houseRent" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Employee PF (₹)</label>
-          <input type="number" id="employeePf" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Professional Tax (₹)</label>
-          <input type="number" id="profTax" placeholder="Ex: XXXXXX" />
-        </div>
-      </div>
-    </div>
+    <!-- Hero Banner from PC (/static/banner.png) -->
+    <img src="/static/banner.png" alt="Banner" class="hero-banner no-print" onerror="this.style.display='none'" />
 
-    <div class="card">
-      <h2>3. Chapter VI-A Deductions & Ages (Old Regime)</h2>
-      <div class="grid">
-        <div>
-          <label>LIC Premium (₹)</label>
-          <input type="number" id="lic" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Children Tuition Fees (₹)</label>
-          <input type="number" id="tuition" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Home Loan Principal (₹)</label>
-          <input type="number" id="homeLoan" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Personal NPS - 80CCD(1B) (₹)</label>
-          <input type="number" id="personalNps" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Corporate NPS - 80CCD(2) (₹)</label>
-          <input type="number" id="corporateNps" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Personal Mediclaim - 80D (₹)</label>
-          <input type="number" id="personalMed" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Parents Mediclaim - 80D (₹)</label>
-          <input type="number" id="parentsMed" placeholder="Ex: XXXXXX" />
-        </div>
-        <div>
-          <label>Your Age</label>
-          <input type="number" id="empAge" placeholder="Ex: XXX" />
-        </div>
-        <div>
-          <label>Spouse Age</label>
-          <input type="number" id="spouseAge" placeholder="Ex: XXX" />
-        </div>
-        <div>
-          <label>Father's Age</label>
-          <input type="number" id="fatherAge" placeholder="Ex: XXX" />
-        </div>
-        <div>
-          <label>Mother's Age</label>
-          <input type="number" id="motherAge" placeholder="Ex: XXX" />
-        </div>
-      </div>
-    </div>
+    <div id="errorBox" class="error no-print"></div>
 
-    <button onclick="calculateTax()">Compare Old vs. New Tax Regime</button>
-
-    <div id="recommendationBanner" class="banner" style="margin-top: 20px;"></div>
-
-    <div id="resultsSection" class="results-grid" style="margin-top: 20px; display: none;">
+    <!-- Input Forms (Automatically hidden when printing PDF summary) -->
+    <div class="no-print">
       <div class="card">
-        <h2>New Tax Regime</h2>
+        <h2>
+          <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          1. CTC & Salary Structure (Annual ₹)
+        </h2>
+        <div class="grid">
+          <div>
+            <label>Annual CTC (₹)</label>
+            <input type="number" id="ctc" placeholder="Ex: 1675000" />
+          </div>
+          <div>
+            <label>Annual Basic Salary (₹)</label>
+            <input type="number" id="baseSalary" placeholder="Ex: 775008" />
+          </div>
+          <div>
+            <label>Employer PF (₹)</label>
+            <input type="number" id="employerPf" placeholder="Ex: 36000" />
+          </div>
+          <div>
+            <label>Gratuity (₹)</label>
+            <input type="number" id="gratuity" placeholder="Ex: 37272" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+          2. Payroll & HRA Details (Annual ₹)
+        </h2>
+        <div class="grid">
+          <div>
+            <label>City</label>
+            <select id="city">
+              <option value="" selected disabled>Select Your City</option>
+              <option value="Hyderabad">Hyderabad (Metro 50%)</option>
+              <option value="Bengaluru">Bengaluru (Metro 50%)</option>
+              <option value="Mumbai">Mumbai (Metro 50%)</option>
+              <option value="Delhi">Delhi (Metro 50%)</option>
+              <option value="Chennai">Chennai (Metro 50%)</option>
+              <option value="Kolkata">Kolkata (Metro 50%)</option>
+              <option value="Pune">Pune (Metro 50%)</option>
+              <option value="Ahmedabad">Ahmedabad (Metro 50%)</option>
+              <option value="Other">Non-Metro City (40%)</option>
+            </select>
+          </div>
+          <div>
+            <label>HRA Received (₹)</label>
+            <input type="number" id="hraReceived" placeholder="Ex: 387504" />
+          </div>
+          <div>
+            <label>Actual House Rent Paid (₹)</label>
+            <input type="number" id="houseRent" placeholder="Ex: 192000" />
+          </div>
+          <div>
+            <label>Employee PF (₹)</label>
+            <input type="number" id="employeePf" placeholder="Ex: 36000" />
+          </div>
+          <div>
+            <label>Professional Tax (₹)</label>
+            <input type="number" id="profTax" placeholder="Ex: 2400" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <svg class="section-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          3. Chapter VI-A Deductions & Ages (Old Regime)
+        </h2>
+        <div class="grid">
+          <div>
+            <label>LIC Premium (₹)</label>
+            <input type="number" id="lic" placeholder="Ex: 36543" />
+          </div>
+          <div>
+            <label>Children Tuition Fees (₹)</label>
+            <input type="number" id="tuition" placeholder="Ex: 15600" />
+          </div>
+          <div>
+            <label>Home Loan Principal (₹)</label>
+            <input type="number" id="homeLoan" placeholder="Ex: 0" />
+          </div>
+          <div>
+            <label>Personal NPS - 80CCD(1B) (₹)</label>
+            <input type="number" id="personalNps" placeholder="Ex: 0" />
+          </div>
+          <div>
+            <label>Corporate NPS - 80CCD(2) (₹)</label>
+            <input type="number" id="corporateNps" placeholder="Ex: 0" />
+          </div>
+          <div>
+            <label>Personal Mediclaim - 80D (₹)</label>
+            <input type="number" id="personalMed" placeholder="Ex: 10941" />
+          </div>
+          <div>
+            <label>Parents Mediclaim - 80D (₹)</label>
+            <input type="number" id="parentsMed" placeholder="Ex: 18444" />
+          </div>
+          <div>
+            <label>Your Age</label>
+            <input type="number" id="empAge" placeholder="Ex: 30" />
+          </div>
+          <div>
+            <label>Spouse Age</label>
+            <input type="number" id="spouseAge" placeholder="Ex: 28" />
+          </div>
+          <div>
+            <label>Father's Age</label>
+            <input type="number" id="fatherAge" placeholder="Ex: 58" />
+          </div>
+          <div>
+            <label>Mother's Age</label>
+            <input type="number" id="motherAge" placeholder="Ex: 54" />
+          </div>
+        </div>
+      </div>
+
+      <button id="calcBtn" class="btn-primary" onclick="calculateTax()">Compare Old vs. New Tax Regime</button>
+    </div>
+
+    <!-- Recommendation Banner + Print / Save PDF Button -->
+    <div id="recommendationBanner" class="banner">
+      <span id="recommendationText"></span>
+      <button class="btn-print no-print" onclick="window.print()">
+        <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+        </svg>
+        Download / Print Payslip Summary
+      </button>
+    </div>
+
+    <!-- Comparison Charts & Tables -->
+    <div id="resultsSection" class="results-grid">
+      <div class="card">
+        <h2>New Tax Regime Breakdown</h2>
+        <div class="chart-box">
+          <canvas id="newChart"></canvas>
+        </div>
         <table id="newTable"></table>
       </div>
       <div class="card">
-        <h2>Old Tax Regime</h2>
+        <h2>Old Tax Regime Breakdown</h2>
+        <div class="chart-box">
+          <canvas id="oldChart"></canvas>
+        </div>
         <table id="oldTable"></table>
       </div>
     </div>
   </div>
 
   <script>
+    let newChartInstance = null;
+    let oldChartInstance = null;
+
+    // Auto-clear city validation border and error box on selection
+    document.getElementById("city").addEventListener("change", function () {
+      this.style.borderColor = "#cbd5e1";
+      document.getElementById("errorBox").style.display = "none";
+    });
+
     function formatINR(num) {
-      return "₹" + Number(num).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return "₹" + Number(num).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function renderDonutChart(canvasId, existingChart, data) {
+      if (existingChart) {
+        existingChart.destroy();
+      }
+      const ctx = document.getElementById(canvasId).getContext("2d");
+      return new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Yearly Net In-Hand", "Income Tax (TDS)", "Payroll Deductions"],
+          datasets: [{
+            data: [data.Yearly_Net_Income, data.Total_TDS, data.Payroll_Deduction],
+            backgroundColor: ["#10b981", "#ef4444", "#f59e0b"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { boxWidth: 12, font: { size: 11 } }
+            }
+          }
+        }
+      });
     }
 
     function renderTable(tableId, data) {
@@ -276,9 +427,23 @@
 
     async function calculateTax() {
       const errorBox = document.getElementById("errorBox");
+      const calcBtn = document.getElementById("calcBtn");
       errorBox.style.display = "none";
 
-      // Build the exact JSON payload expected by main.py
+      // Validate City when House Rent is entered
+      const citySelect = document.getElementById("city");
+      const cityValue = citySelect.value;
+      const rentValue = Number(document.getElementById("houseRent").value) || 0;
+      citySelect.style.borderColor = "#cbd5e1";
+
+      if (rentValue > 0 && cityValue === "") {
+        errorBox.style.display = "block";
+        errorBox.textContent = "Please select your City from the dropdown so we can apply the right HRA rate (50% Metro vs. 40% Non-Metro).";
+        citySelect.style.borderColor = "#ef4444";
+        citySelect.focus();
+        return;
+      }
+
       const payload = {
         CTC: document.getElementById("ctc").value,
         Regime: "New",
@@ -297,7 +462,7 @@
           Employer_PF: document.getElementById("employerPf").value
         },
         Old_Relaxation: {
-          City: document.getElementById("city").value,
+          City: cityValue,
           HRA_Received: document.getElementById("hraReceived").value,
           House_Rent: document.getElementById("houseRent").value,
           "Professional Tax": document.getElementById("profTax").value,
@@ -314,10 +479,13 @@
         Age_Group: {
           Emp_Age: document.getElementById("empAge").value,
           Emp_Spause_Age: document.getElementById("spouseAge").value,
-            Emp_Father_Age: document.getElementById("fatherAge").value,
-            Emp_Mother_Age: document.getElementById("motherAge").value
+          Emp_Father_Age: document.getElementById("fatherAge").value,
+          Emp_Mother_Age: document.getElementById("motherAge").value
         }
       };
+
+      calcBtn.disabled = true;
+      calcBtn.textContent = "Calculating...";
 
       try {
         const response = await fetch("/compare", {
@@ -333,19 +501,23 @@
 
         const result = await response.json();
 
-        // Show recommendation banner right below the button
         const banner = document.getElementById("recommendationBanner");
-        banner.style.display = "block";
-        banner.textContent = `Recommendation: ${result.Recommendation.Better_Regime} Regime saves ${formatINR(result.Recommendation.Yearly_Tax_Saved)}/year (${formatINR(result.Recommendation.Monthly_Take_Home_Gain)}/month extra take-home).`;
+        banner.style.display = "flex";
+        document.getElementById("recommendationText").textContent =
+          `Recommendation: ${result.Recommendation.Better_Regime} Regime saves ${formatINR(result.Recommendation.Yearly_Tax_Saved)}/year (${formatINR(result.Recommendation.Monthly_Take_Home_Gain)}/month extra take-home).`;
 
-        // Render both regime tables side by side
         renderTable("newTable", result.New_Regime);
         renderTable("oldTable", result.Old_Regime);
-        document.getElementById("resultsSection").style.display = "grid";
+        newChartInstance = renderDonutChart("newChart", newChartInstance, result.New_Regime);
+        oldChartInstance = renderDonutChart("oldChart", oldChartInstance, result.Old_Regime);
 
+        document.getElementById("resultsSection").style.display = "grid";
       } catch (err) {
         errorBox.style.display = "block";
-        errorBox.textContent = "Could not connect to FastAPI backend. Make sure 'uvicorn main:app --reload' is running in your terminal. (" + err.message + ")";
+        errorBox.textContent = "Error calculating tax: " + err.message;
+      } finally {
+        calcBtn.disabled = false;
+        calcBtn.textContent = "Compare Old vs. New Tax Regime";
       }
     }
   </script>
