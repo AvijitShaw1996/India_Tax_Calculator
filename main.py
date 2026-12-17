@@ -69,7 +69,7 @@ class SalaryRequest(BaseModel):
 # 4. Health check route
 @app.get("/")
 def home():
-    return {"status": "running", "docs_url": "/docs"}
+    return FileResponse("index.html")
 
 
 # Serve the index.html test page
